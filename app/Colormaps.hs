@@ -19,6 +19,8 @@
 -- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 -- SOFTWARE.
 
+{-# OPTIONS_GHC -fno-spec-constr #-}
+
 module Colormaps
   ( Colormap (..),
     colormapChoices,
