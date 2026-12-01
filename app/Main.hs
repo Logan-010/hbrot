@@ -10,7 +10,7 @@ import Control.Monad (unless)
 import Control.Parallel.Strategies (parBuffer, rdeepseq, using)
 import qualified Data.Foldable
 import qualified Data.Vector.Storable as V
-import Data.Word (Word8, Word64)
+import Data.Word (Word64, Word8)
 import GHC.Clock (getMonotonicTimeNSec)
 import GHC.Conc (getNumCapabilities, setNumCapabilities)
 import GHC.Float (powerDouble)
@@ -34,19 +34,18 @@ formatDuration nanos
           fraction = reverse (dropWhile (== '0') (reverse (printf "%0*d" digits remainder)))
        in show whole ++ (if remainder == 0 then "" else "." ++ fraction) ++ unit
 
-renderImage :: Int -> (Int, Int) -> (Double, Double) -> (Double, Double) -> Brot.Config -> [Integer] -> Image PixelRGB8
+renderImage :: Int -> (Int, Int) -> (Double, Double) -> (Double, Double) -> Brot.Config -> V.Vector Word8 -> Image PixelRGB8
 renderImage capabilities (width, height) (xmin, xmax) (ymin, ymax) cfg colormap =
-  let palette = V.fromList (map fromIntegral colormap) :: V.Vector Word8
-      fraction position size = if size == 1 then 0 else fromIntegral position / fromIntegral (size - 1)
+  let fraction position size = if size == 1 then 0 else fromIntegral position / fromIntegral (size - 1)
       pixel x y =
         let xf = fraction x width
             yf = fraction y height
             iteration = Brot.mandelbrot (Brot.lerp xmin xmax xf, Brot.lerp ymin ymax yf) cfg
-            idx = max 0 (min (3 * iteration) (V.length palette - 3))
-         in PixelRGB8 (palette V.! idx) (palette V.! (idx + 1)) (palette V.! (idx + 2))
+            idx = max 0 (min (3 * iteration) (V.length colormap - 3))
+         in PixelRGB8 (colormap V.! idx) (colormap V.! (idx + 1)) (colormap V.! (idx + 2))
       rows =
         [imageData (generateImage (\x _ -> pixel x y) width 1) | y <- [0 .. height - 1]]
-          `using` parBuffer (2 * capabilities) rdeepseq
+          `using` parBuffer (4 * capabilities) rdeepseq
    in Image width height (V.concat rows)
 
 main :: IO ()
@@ -70,16 +69,16 @@ main = do
                    in (dx', dx' * fromIntegral (snd $ Cli.dimensions cli) / fromIntegral (fst $ Cli.dimensions cli))
               (xrange, yrange) = ((cx - dx, cx + dx), (cy - dy, cy + dy))
            in do
-                 Data.Foldable.for_ (Cli.threads cli) setNumCapabilities
-                 capabilities <- getNumCapabilities
-                 _ <- evaluate (force (xrange, yrange))
-                 unless (Cli.noInfo cli) $
-                   printf "Starting generation with seed %d...\n" seed
-                 timer <- getMonotonicTimeNSec
-                 let image = renderImage capabilities (Cli.dimensions cli) xrange yrange cfg colormap
-                 _ <- evaluate (force (imageData image))
-                 finished <- getMonotonicTimeNSec
-                 unless (Cli.noInfo cli) $
-                   putStrLn ("Finished generation in " ++ formatDuration (finished - timer) ++ "!\nSaving image...")
-                 saveJpgImage 95 (Cli.fileName cli) (ImageRGB8 image)
-                 unless (Cli.noInfo cli) $ putStrLn "Done!"
+                Data.Foldable.for_ (Cli.threads cli) setNumCapabilities
+                capabilities <- getNumCapabilities
+                _ <- evaluate (force (xrange, yrange))
+                unless (Cli.noInfo cli) $
+                  printf "Starting generation with seed %d...\n" seed
+                timer <- getMonotonicTimeNSec
+                let image = renderImage capabilities (Cli.dimensions cli) xrange yrange cfg colormap
+                _ <- evaluate (force (imageData image))
+                finished <- getMonotonicTimeNSec
+                unless (Cli.noInfo cli) $
+                  putStrLn ("Finished generation in " ++ formatDuration (finished - timer) ++ "!\nSaving image...")
+                saveJpgImage 95 (Cli.fileName cli) (ImageRGB8 image)
+                unless (Cli.noInfo cli) $ putStrLn "Done!"
