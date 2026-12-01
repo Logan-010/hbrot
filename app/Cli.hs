@@ -69,7 +69,7 @@ parse = go initial
     go cli []
       | fst (dimensions cli) <= 0 || snd (dimensions cli) <= 0 = Left "Image dimensions must be positive"
       | maybe False (<= 0) (threads cli) = Left "Thread count must be positive"
-      | fst (stepLimits cli) < 1 || fst (stepLimits cli) >= snd (stepLimits cli) = Left "Step limits must satisfy 1 <= MIN < MAX"
+      | fst (stepLimits cli) < 1 || uncurry (>=) (stepLimits cli) = Left "Step limits must satisfy 1 <= MIN < MAX"
       | otherwise = Right cli
     go _ ("--help" : _) = Left help
     go _ ("-h" : _) = Left help

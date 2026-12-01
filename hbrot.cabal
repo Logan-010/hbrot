@@ -1,30 +1,32 @@
-cabal-version:      3.0
-name:               hbrot
-version:            0.1.0.0
--- synopsis:
--- description:
-license:            MIT
-license-file:       LICENSE
-author:             Logan-010
-maintainer:         Logan-010
-build-type:         Simple
+cabal-version: 3.0
+name:          hbrot
+version:       0.1.0.0
+synopsis:      CLI Mandelbrot Fractal Generation
+license:       MIT
+license-file:  LICENSE
+author:        Logan-010
+maintainer:    Logan-010
+build-type:    Simple
 
 common warnings
-    ghc-options: -Wall
+  ghc-options: -Wall
 
 executable hbrot
-    import:           warnings
-    main-is:          Main.hs
-    other-modules:    Brot
-                      Colormaps
-                      Cli
-    -- other-extensions:
-    build-depends:    base  >=4.20.2.0 && <4.22,
-                      deepseq,
-                      JuicyPixels,
-                      parallel,
-                      vector,
-                      random
-    ghc-options:      -threaded
-    hs-source-dirs:   app
-    default-language: Haskell2010
+  import:           warnings
+  main-is:          Main.hs
+  other-modules:
+    Brot
+    Cli
+    Colormaps
+
+  build-depends:
+    , base         >=4.20.2.0 && <4.22
+    , deepseq
+    , JuicyPixels
+    , parallel
+    , random
+    , vector
+
+  ghc-options:      -threaded
+  hs-source-dirs:   app
+  default-language: Haskell2010

@@ -47,6 +47,6 @@ chooseCenter' c generator =
 
 chooseCenter :: Config -> Int -> ((Double, Double), Int)
 chooseCenter c s
-  | fst (steps c) < 1 || fst (steps c) >= snd (steps c) =
+  | fst (steps c) < 1 || uncurry (>=) (steps c) =
       error "Step limits must satisfy 1 <= MIN < MAX"
   | otherwise = chooseCenter' c (mkStdGen s)
