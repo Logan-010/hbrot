@@ -79,6 +79,7 @@ main = do
                 _ <- evaluate (force (imageData image))
                 finished <- getMonotonicTimeNSec
                 unless (Cli.noInfo cli) $
-                  putStrLn ("Finished generation in " ++ formatDuration (finished - timer) ++ "!\nSaving image...")
-                saveJpgImage 95 (Cli.fileName cli) (ImageRGB8 image)
+                  putStrLn
+                    ("Finished generation in " ++ formatDuration (finished - timer) ++ "!\nSaving image...")
+                saveJpgImage 75 (Cli.fileName cli) (ImageRGB8 image)
                 unless (Cli.noInfo cli) $ putStrLn "Done!"
